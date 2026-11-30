@@ -1,0 +1,233 @@
+<div class="page">
+  <a mat-button routerLink="/courses" class="back-link">
+    <mat-icon>arrow_back</mat-icon> All courses
+  </a>
+
+  @if (loading()) {
+    <div class="center-note"><mat-spinner diameter="36" /></div>
+  } @else if (error()) {
+    <div class="center-note error-text">{{ error() }}</div>
+  } @else if (course(); as item) {
+    <div class="page-header course-header">
+      <div>
+        <p class="eyebrow">Course Website · {{ item.category }}</p>
+        <h1 class="page-title">{{ item.title }}</h1>
+        <p class="page-subtitle">Instructor: {{ item.instructorName }}</p>
+      </div>
+      @if (auth.hasRole('Student') && !item.isEnrolled) {
+        <button mat-flat-button color="primary" (click)="enroll()">
+          <mat-icon>add_school</mat-icon> Enroll now
+        </button>
+      }
+      @if (item.isEnrolled) {
+        <mat-chip-set><mat-chip highlighted><mat-icon matChipAvatar>check_circle</mat-icon> Enrolled</mat-chip></mat-chip-set>
+      }
+    </div>
+
+    <div class="course-website">
+      <aside class="course-sidebar" aria-label="Course navigation">
+        <mat-card appearance="outlined" class="sidebar-card instructor-card">
+          <mat-card-header>
+            <div mat-card-avatar class="instructor-avatar">{{ item.instructorName.charAt(0) }}</div>
+            <mat-card-title>{{ item.instructorName }}</mat-card-title>
+            <mat-card-subtitle>Course Instructor</mat-card-subtitle>
+          </mat-card-header>
+        </mat-card>
+
+        <mat-card appearance="outlined" class="sidebar-card">
+          <div class="sidebar-title"><mat-icon>menu_book</mat-icon> Course Menu</div>
+          <mat-nav-list dense>
+            <a mat-list-item href="#course-index">
+              <mat-icon matListItemIcon>list</mat-icon>
+              <span matListItemTitle>Index / Lesson</span>
+            </a>
+            <a mat-list-item href="#course-info">
+              <mat-icon matListItemIcon>info</mat-icon>
+              <span matListItemTitle>Course Information</span>
+            </a>
+            <a mat-list-item href="#assessment">
+              <mat-icon matListItemIcon>assignment</mat-icon>
+              <span matListItemTitle>Assessment Scheme</span>
+            </a>
+            <a mat-list-item href="#post-assessment">
+              <mat-icon matListItemIcon>quiz</mat-icon>
+              <span matListItemTitle>Post Assessment</span>
+            </a>
+          </mat-nav-list>
+
+          <mat-divider />
+          <div class="sidebar-title resource-title">Course Resources</div>
+          <mat-nav-list dense>
+            <a mat-list-item aria-disabled="true" matTooltip="No FAQs published for this course">
+              <mat-icon matListItemIcon>help_outline</mat-icon>
+              <span matListItemTitle>FAQs</span>
+            </a>
+            <a mat-list-item aria-disabled="true" matTooltip="No glossary published for this course">
+              <mat-icon matListItemIcon>translate</mat-icon>
+              <span matListItemTitle>Glossary</span>
+            </a>
+            <a mat-list-item aria-disabled="true" matTooltip="No books published for this course">
+              <mat-icon matListItemIcon>book</mat-icon>
+              <span matListItemTitle>Books</span>
+            </a>
+            <a mat-list-item aria-disabled="true" matTooltip="No download files published for this course">
+              <mat-icon matListItemIcon>download</mat-icon>
+              <span matListItemTitle>Download Files</span>
+            </a>
+          </mat-nav-list>
+        </mat-card>
+      </aside>
+
+      <section class="course-main" aria-label="Course content">
+        <mat-card appearance="outlined" class="section-card" id="course-info">
+          <div class="card-heading">
+            <div>
+              <h2 class="section-title">Course Information</h2>
+              <p class="muted">{{ item.category }}</p>
+            </div>
+          </div>
+          <mat-card-content>
+            <p class="course-description">{{ item.description }}</p>
+            <div class="meta-row">
+              <span><mat-icon>menu_book</mat-icon>{{ item.lessons.length }} lessons</span>
+              <span><mat-icon>assignment</mat-icon>{{ item.assignments.length }} assignments</span>
+              <span><mat-icon>quiz</mat-icon>{{ item.quizzes.length }} quizzes</span>
+              <span><mat-icon>verified</mat-icon>{{ item.instructorName }}</span>
+            </div>
+            <div class="progress-label">
+              <span>Overall progress</span>
+              <strong>{{ item.progress }}%</strong>
+            </div>
+            <mat-progress-bar [value]="item.progress" mode="determinate" />
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined" class="section-card" id="course-index">
+          <div class="card-heading">
+            <div>
+              <h2 class="section-title">Index / Lesson</h2>
+              <p class="muted">Video lectures, reading material, and lesson progress.</p>
+            </div>
+            @if (currentLesson; as activeLesson) {
+              <span class="status-pill status-neutral">
+                <mat-icon>play_arrow</mat-icon> Current: Lesson {{ activeLesson.sortOrder }}
+              </span>
+            }
+          </div>
+          <mat-card-content>
+            <mat-accordion class="lesson-accordion" multi>
+              @for (lesson of item.lessons; track lesson.id) {
+                <mat-expansion-panel
+                  [expanded]="currentLesson?.id === lesson.id"
+                  [class.current-lesson]="currentLesson?.id === lesson.id"
+                >
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <span class="lesson-number">{{ lesson.sortOrder }}</span>
+                      {{ lesson.title }}
+                    </mat-panel-title>
+                    <mat-panel-description>
+                      <span class="muted">{{ lesson.durationMinutes }} min</span>
+                      @if (lesson.isCompleted) {
+                        <span class="status-pill status-done"><mat-icon>check_circle</mat-icon> Completed</span>
+                      } @else {
+                        <span class="status-pill status-pending">Not completed</span>
+                      }
+                    </mat-panel-description>
+                  </mat-expansion-panel-header>
+
+                  <p class="lesson-content">{{ lesson.content }}</p>
+                  <div class="lesson-actions">
+                    <a
+                      mat-flat-button
+                      color="primary"
+                      [routerLink]="['/lessons', lesson.id]"
+                      [queryParams]="{ courseId: item.id }"
+                    >
+                      <mat-icon>open_in_new</mat-icon> Open lesson
+                    </a>
+                    @if (lesson.videoUrl) {
+                      <a mat-stroked-button [href]="lesson.videoUrl" target="_blank" rel="noopener">
+                        <mat-icon>play_circle</mat-icon> Video lecture
+                      </a>
+                    }
+                    @if (auth.hasRole('Student') && !lesson.isCompleted && item.isEnrolled) {
+                      <button mat-button (click)="completeLesson(lesson.id)">
+                        <mat-icon>check</mat-icon> Mark complete
+                      </button>
+                    }
+                  </div>
+                </mat-expansion-panel>
+              } @empty {
+                <p class="center-note">No lessons added yet.</p>
+              }
+            </mat-accordion>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="assessment-columns">
+          <mat-card appearance="outlined" class="section-card" id="assessment">
+            <div class="card-heading">
+              <div>
+                <h2 class="section-title">Assessment Scheme</h2>
+                <p class="muted">Assignments in this course</p>
+              </div>
+            </div>
+            <mat-card-content>
+              @for (assignment of item.assignments; track assignment.id) {
+                <div class="assessment-row">
+                  <div class="assessment-info">
+                    <strong>{{ assignment.title }}</strong>
+                    <span class="muted">Due {{ assignment.dueDate | date: 'dd MMM yyyy' }} · Max {{ assignment.maxScore }}</span>
+                  </div>
+                  @if (assignment.hasSubmitted) {
+                    <span class="status-pill status-done">
+                      <mat-icon>check_circle</mat-icon>
+                      {{ assignment.myScore === null ? 'Submitted' : assignment.myScore + '/' + assignment.maxScore }}
+                    </span>
+                  } @else {
+                    <span class="status-pill status-pending">Not submitted</span>
+                  }
+                  <a mat-icon-button routerLink="/assignments" aria-label="Open assignment">
+                    <mat-icon>arrow_forward</mat-icon>
+                  </a>
+                </div>
+                <mat-divider />
+              } @empty {
+                <p class="center-note">No assignments added yet.</p>
+              }
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card appearance="outlined" class="section-card" id="post-assessment">
+            <div class="card-heading">
+              <div>
+                <h2 class="section-title">Post Assessment</h2>
+                <p class="muted">Quizzes in this course</p>
+              </div>
+            </div>
+            <mat-card-content>
+              @for (quiz of item.quizzes; track quiz.id) {
+                <div class="assessment-row">
+                  <div class="assessment-info">
+                    <strong>{{ quiz.title }}</strong>
+                    <span class="muted">{{ quiz.questionCount }} questions · {{ quiz.attemptCount }} attempts</span>
+                  </div>
+                  @if (quiz.bestScore !== null) {
+                    <span class="status-pill status-done">Best: {{ quiz.bestScore }}</span>
+                  }
+                  <a mat-icon-button [routerLink]="['/quizzes', quiz.id]" aria-label="Open quiz">
+                    <mat-icon>arrow_forward</mat-icon>
+                  </a>
+                </div>
+                <mat-divider />
+              } @empty {
+                <p class="center-note">No quizzes added yet.</p>
+              }
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </section>
+    </div>
+  }
+</div>

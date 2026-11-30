@@ -1,0 +1,97 @@
+<div class="login-page">
+  <section class="hero" aria-label="Virtual University learning portal">
+    <div class="hero-inner">
+      <div class="hero-mark">VU</div>
+      <p class="hero-eyebrow">Virtual University of Pakistan</p>
+      <h1>Learning Management System</h1>
+      <p class="hero-copy">
+        Courses, lessons, assessments, and university notices in one academic workspace.
+      </p>
+
+      <ul class="hero-list">
+        <li><mat-icon>menu_book</mat-icon><span>Course websites and video lectures</span></li>
+        <li><mat-icon>assignment</mat-icon><span>Assignments, quizzes, and Grade Book</span></li>
+        <li><mat-icon>campaign</mat-icon><span>Notice Board and academic updates</span></li>
+        <li><mat-icon>groups</mat-icon><span>Role-based access for students and faculty</span></li>
+      </ul>
+    </div>
+    <div class="hero-footer">Virtual University of Pakistan · Learning Portal</div>
+  </section>
+
+  <section class="form-section">
+    <mat-card class="login-card" appearance="outlined">
+      <mat-card-header>
+        <div mat-card-avatar class="card-mark"><mat-icon>school</mat-icon></div>
+        <mat-card-title>Welcome to VU LMS</mat-card-title>
+        <mat-card-subtitle>Sign in to continue your learning</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <mat-button-toggle-group
+          class="mode-toggle full-width"
+          [value]="mode()"
+          (change)="setMode($event.value)"
+          aria-label="Account access mode"
+        >
+          <mat-button-toggle value="login">Sign in</mat-button-toggle>
+          <mat-button-toggle value="register">Register</mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <form (ngSubmit)="submit()">
+          @if (mode() === 'register') {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Full name</mat-label>
+              <input matInput [(ngModel)]="fullName" name="fullName" autocomplete="name" />
+              <mat-icon matSuffix>person</mat-icon>
+            </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email address</mat-label>
+            <input matInput [(ngModel)]="email" name="email" type="email" autocomplete="email" />
+            <mat-icon matSuffix>mail</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Password</mat-label>
+            <input
+              matInput
+              [(ngModel)]="password"
+              name="password"
+              [type]="hidePassword() ? 'password' : 'text'"
+              autocomplete="current-password"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+              (click)="hidePassword.set(!hidePassword())"
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          @if (error()) {
+            <p class="error-text" role="alert"><mat-icon>error_outline</mat-icon> {{ error() }}</p>
+          }
+
+          <button mat-flat-button color="primary" class="full-width submit-button" type="submit" [disabled]="loading()">
+            @if (loading()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              {{ mode() === 'login' ? 'Sign in' : 'Create account' }}
+            }
+          </button>
+        </form>
+
+        <div class="demo-hint">
+          <strong>Demo accounts</strong>
+          <span>student@vu.edu.pk / Learn@123</span>
+          <span>instructor@vu.edu.pk / Teach@123</span>
+          <span>admin@vu.edu.pk / Admin@123</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+</div>

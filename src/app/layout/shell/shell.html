@@ -1,0 +1,294 @@
+<div class="shell" [class.rail]="collapsed()" [class.mobile-open]="mobileOpen()">
+  <aside class="sidebar" aria-label="VU LMS primary navigation">
+    <a class="brand" routerLink="/dashboard" (click)="closeMobileNav()" aria-label="VU LMS home">
+      <span class="brand-mark">VU</span>
+      @if (showLabels()) {
+        <span class="brand-text">
+          <span class="brand-name">VU LMS</span>
+          <span class="brand-caption">Virtual University</span>
+        </span>
+      }
+    </a>
+
+    <div class="nav-scroll">
+      @if (showLabels()) {
+        <p class="nav-heading">Learning</p>
+      }
+      <nav class="nav-group" aria-label="Learning">
+        @for (item of mainNav; track item.route; let first = $first) {
+          <a
+            class="nav-item"
+            [class.first]="first"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            #learningLink="routerLinkActive"
+            [attr.aria-current]="learningLink.isActive ? 'page' : null"
+            [matTooltip]="showLabels() ? '' : item.label"
+            matTooltipPosition="right"
+            (click)="closeMobileNav()"
+          >
+            <mat-icon>{{ item.icon }}</mat-icon>
+            @if (showLabels()) {
+              <span class="nav-label">{{ item.label }}</span>
+            }
+          </a>
+        }
+      </nav>
+
+      @if (showLabels()) {
+        <p class="nav-heading">Account</p>
+      }
+      <nav class="nav-group" aria-label="Account">
+        @for (item of accountNav; track item.route) {
+          <a
+            class="nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            #accountLink="routerLinkActive"
+            [attr.aria-current]="accountLink.isActive ? 'page' : null"
+            [matTooltip]="showLabels() ? '' : item.label"
+            matTooltipPosition="right"
+            (click)="closeMobileNav()"
+          >
+            <mat-icon>{{ item.icon }}</mat-icon>
+            @if (showLabels()) {
+              <span class="nav-label">{{ item.label }}</span>
+            }
+          </a>
+        }
+      </nav>
+
+      @if (adminNav().length > 0) {
+        @if (showLabels()) {
+          <p class="nav-heading">Administration</p>
+        }
+        <nav class="nav-group" aria-label="Administration">
+          @for (item of adminNav(); track item.route) {
+            <a
+              class="nav-item"
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              #adminLink="routerLinkActive"
+              [attr.aria-current]="adminLink.isActive ? 'page' : null"
+              [matTooltip]="showLabels() ? '' : item.label"
+              matTooltipPosition="right"
+              (click)="closeMobileNav()"
+            >
+              <mat-icon>{{ item.icon }}</mat-icon>
+              @if (showLabels()) {
+                <span class="nav-label">{{ item.label }}</span>
+              }
+            </a>
+          }
+        </nav>
+      }
+
+      @if (showLabels()) {
+        <button
+          type="button"
+          class="nav-heading services-heading"
+          [attr.aria-expanded]="servicesOpen()"
+          (click)="toggleServices()"
+        >
+          <span>VU Services</span>
+          <mat-icon [class.open]="servicesOpen()">expand_more</mat-icon>
+        </button>
+
+        @if (servicesOpen()) {
+          <nav class="nav-group service-group" aria-label="VU services">
+            @for (item of serviceNav; track item.label) {
+              <span
+                class="nav-item service-item"
+                [matTooltip]="item.hint ?? 'Unavailable'"
+                matTooltipPosition="right"
+              >
+                <mat-icon>{{ item.icon }}</mat-icon>
+                <span class="nav-label">{{ item.label }}</span>
+                <span class="soon-tag">Soon</span>
+              </span>
+            }
+          </nav>
+        }
+      }
+    </div>
+
+    <div class="sidebar-footer">
+      @if (showLabels()) {
+        <div class="semester-card">
+          <mat-icon>calendar_month</mat-icon>
+          <div class="semester-text">
+            <span>Current semester</span>
+            <strong>{{ semester() }}</strong>
+          </div>
+        </div>
+      }
+
+      <button
+        type="button"
+        class="signout"
+        [matTooltip]="showLabels() ? '' : 'Sign out'"
+        matTooltipPosition="right"
+        (click)="logout()"
+      >
+        <mat-icon>logout</mat-icon>
+        @if (showLabels()) {
+          <span>Sign Out</span>
+        }
+      </button>
+
+      @if (showLabels()) {
+        <a
+          class="footer-link"
+          href="https://www.vu.edu.pk/"
+          target="_blank"
+          rel="noopener"
+        >
+          vu.edu.pk
+          <mat-icon>open_in_new</mat-icon>
+        </a>
+      }
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <mat-toolbar class="toolbar">
+      <button
+        mat-icon-button
+        class="toolbar-icon menu-toggle"
+        [attr.aria-label]="
+          isHandset()
+            ? mobileOpen()
+              ? 'Close navigation'
+              : 'Open navigation'
+            : collapsed()
+              ? 'Expand sidebar'
+              : 'Collapse sidebar'
+        "
+        [attr.aria-expanded]="isHandset() ? mobileOpen() : !collapsed()"
+        (click)="toggleNavigation()"
+      >
+        <mat-icon>{{ isHandset() && mobileOpen() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+
+      <div class="toolbar-heading">
+        <span class="toolbar-eyebrow">VU LMS</span>
+        <span class="toolbar-page">{{ pageTitle() }}</span>
+      </div>
+
+      <span class="spacer"></span>
+
+      <div class="toolbar-meta" aria-label="Semester and Pakistan time">
+        <span class="meta-chip"><mat-icon>school</mat-icon>{{ semester() }}</span>
+        <span class="meta-chip time-chip"><mat-icon>schedule</mat-icon>{{ pakistanTime() }} PKT</span>
+      </div>
+
+      <button
+        mat-icon-button
+        class="toolbar-icon"
+        aria-label="Notifications"
+        [matMenuTriggerFor]="notifications"
+        [matBadge]="notificationCount()"
+        [matBadgeHidden]="notificationCount() === 0"
+        matBadgeColor="warn"
+        matBadgeSize="small"
+      >
+        <mat-icon>notifications_none</mat-icon>
+      </button>
+      <mat-menu #notifications="matMenu" class="vu-menu">
+        <div class="menu-title">Notice Board</div>
+        @for (item of announcements(); track item.id) {
+          <button mat-menu-item routerLink="/announcements" (click)="closeMobileNav()">
+            <mat-icon>campaign</mat-icon>
+            <span>{{ item.title }}</span>
+          </button>
+        } @empty {
+          <button mat-menu-item routerLink="/announcements" (click)="closeMobileNav()">
+            <mat-icon>campaign</mat-icon>
+            <span>No new notices</span>
+          </button>
+        }
+        <mat-divider />
+        <button mat-menu-item routerLink="/announcements" (click)="closeMobileNav()">
+          <mat-icon>open_in_full</mat-icon>
+          <span>Open notice board</span>
+        </button>
+      </mat-menu>
+
+      <button
+        mat-icon-button
+        class="toolbar-icon"
+        aria-label="Settings and support"
+        [matMenuTriggerFor]="settings"
+      >
+        <mat-icon>settings</mat-icon>
+      </button>
+      <mat-menu #settings="matMenu" class="vu-menu">
+        <div class="menu-title">Settings</div>
+        <button mat-menu-item (click)="navigateToProfile()">
+          <mat-icon>manage_accounts</mat-icon>
+          <span>Account settings</span>
+        </button>
+        <a
+          mat-menu-item
+          href="https://www.vu.edu.pk/vss/Pages/LMS.aspx"
+          target="_blank"
+          rel="noopener"
+        >
+          <mat-icon>support_agent</mat-icon>
+          <span>Student support</span>
+        </a>
+        <a
+          mat-menu-item
+          href="https://www.vu.edu.pk/"
+          target="_blank"
+          rel="noopener"
+        >
+          <mat-icon>public</mat-icon>
+          <span>Virtual University website</span>
+        </a>
+      </mat-menu>
+
+      @if (user(); as currentUser) {
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <button
+          mat-button
+          class="user-button"
+          [matMenuTriggerFor]="userMenu"
+          aria-label="Account menu"
+        >
+          <span class="user-content">
+            <span class="user-avatar">{{ currentUser.fullName.charAt(0) }}</span>
+            <span class="user-label">
+              <span class="user-name">{{ currentUser.fullName }}</span>
+              <span class="user-role">{{ currentUser.role }}</span>
+            </span>
+            <mat-icon class="user-caret">expand_more</mat-icon>
+          </span>
+        </button>
+        <mat-menu #userMenu="matMenu" class="vu-menu">
+          <div class="menu-title">
+            <strong>{{ currentUser.fullName }}</strong>
+            <span>{{ currentUser.email }}</span>
+          </div>
+          <button mat-menu-item (click)="navigateToProfile()">
+            <mat-icon>person</mat-icon>
+            <span>My Profile</span>
+          </button>
+          <button mat-menu-item routerLink="/grades" (click)="closeMobileNav()">
+            <mat-icon>grading</mat-icon>
+            <span>Grade Book</span>
+          </button>
+          <mat-divider />
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </mat-menu>
+      }
+    </mat-toolbar>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Users & Roles</h1>
+      <p class="page-subtitle">Manage accounts and platform permissions.</p>
+    </div>
+  </div>
+
+  <mat-card appearance="outlined" class="create-card">
+    <mat-card-header>
+      <mat-card-title>Add a user</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="create-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Full name</mat-label>
+        <input matInput [(ngModel)]="fullName" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" [(ngModel)]="email" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" [(ngModel)]="password" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Role</mat-label>
+        <mat-select [(ngModel)]="role">
+          @for (item of roles; track item) {
+            <mat-option [value]="item">{{ item }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-flat-button color="primary" (click)="create()">
+        <mat-icon>person_add</mat-icon> Create user
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="users-card">
+    <mat-card-header>
+      <mat-card-title>Registered users</mat-card-title>
+      <mat-card-subtitle>{{ users().length }} accounts</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (loading()) {
+        <div class="center-note"><mat-spinner diameter="32" /></div>
+      } @else {
+        @for (user of users(); track user.id) {
+          <div class="user-row">
+            <div class="avatar">{{ user.fullName.charAt(0) }}</div>
+            <div class="user-info">
+              <strong>{{ user.fullName }}</strong>
+              <span class="muted">{{ user.email }}</span>
+            </div>
+            <mat-chip-set><mat-chip>{{ user.role }}</mat-chip></mat-chip-set>
+            <mat-form-field appearance="outline" class="role-field">
+              <mat-label>Change role</mat-label>
+              <mat-select [value]="user.role" (selectionChange)="updateRole(user, $event.value)">
+                @for (item of roles; track item) {
+                  <mat-option [value]="item">{{ item }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <mat-divider />
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

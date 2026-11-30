@@ -1,0 +1,223 @@
+<div class="page profile-page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">VU LMS · Account</p>
+      <h1 class="page-title">{{ isStudent() ? 'Student Profile' : 'My Profile' }}</h1>
+      <p class="page-subtitle">Your university account and academic record for {{ semester }}.</p>
+    </div>
+  </div>
+
+  @if (auth.user(); as user) {
+    <div class="profile-layout">
+      <aside class="identity-panel" aria-label="Student identity">
+        <div class="photo-frame">
+          <div class="photo-initials" aria-hidden="true">{{ user.fullName.charAt(0) }}</div>
+        </div>
+
+        <h2 class="student-name">{{ user.fullName }}</h2>
+        <p class="student-id">Account #{{ user.id }}</p>
+        <a class="student-email" [href]="'mailto:' + user.email">{{ user.email }}</a>
+        <span class="email-label">VU email</span>
+
+        <mat-divider />
+
+        <dl class="side-details">
+          <div>
+            <dt>Role</dt>
+            <dd>{{ user.role }}</dd>
+          </div>
+          <div>
+            <dt>Semester</dt>
+            <dd>{{ semester }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd class="status-active">{{ user.isActive ? 'Active' : 'Inactive' }}</dd>
+          </div>
+        </dl>
+
+        <div class="side-actions">
+          <a mat-stroked-button color="primary" routerLink="/grades">
+            <mat-icon>grading</mat-icon> Grade Book
+          </a>
+          <button mat-button class="signout-button" type="button" (click)="logout()">
+            <mat-icon>logout</mat-icon> Sign out
+          </button>
+        </div>
+      </aside>
+
+      <section class="record-panel" aria-label="Profile record">
+        <mat-tab-group class="profile-tabs" animationDuration="150ms">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <mat-icon class="tab-icon">account_circle</mat-icon>
+              <span>Student Profile</span>
+            </ng-template>
+
+            <div class="tab-body">
+              <dl class="record-table">
+                <div class="record-row">
+                  <dt>Full Name</dt>
+                  <dd>{{ user.fullName }}</dd>
+                </div>
+                <div class="record-row">
+                  <dt>VU Email</dt>
+                  <dd><a [href]="'mailto:' + user.email">{{ user.email }}</a></dd>
+                </div>
+                <div class="record-row">
+                  <dt>Account ID</dt>
+                  <dd>#{{ user.id }}</dd>
+                </div>
+                <div class="record-row">
+                  <dt>Current Semester</dt>
+                  <dd>{{ semester }}</dd>
+                </div>
+                <div class="record-row">
+                  <dt>{{ isStudent() ? 'Enrolled Courses' : 'Assigned Courses' }}</dt>
+                  <dd>{{ loading() ? '—' : courses().length }}</dd>
+                </div>
+                <div class="record-row">
+                  <dt>Overall Progress</dt>
+                  <dd>{{ loading() ? '—' : averageProgress() + '%' }}</dd>
+                </div>
+              </dl>
+
+              @if (!loading() && dashboard(); as board) {
+                <p class="tab-note">
+                  <mat-icon>info</mat-icon>
+                  {{ board.pendingSubmissionCount }}
+                  {{ isStudent() ? 'pending submission(s)' : 'submission(s) awaiting grading' }}
+                  this semester.
+                </p>
+              }
+            </div>
+          </mat-tab>
+
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <mat-icon class="tab-icon">badge</mat-icon>
+              <span>Personal Information</span>
+            </ng-template>
+
+            <div class="tab-body">
+              <dl class="record-table">
+                <div class="record-row">
+                  <dt>Full Name</dt>
+                  <dd>{{ user.fullName }}</dd>
+                </div>
+                <div class="record-row">
+                  <dt>Email</dt>
+                  <dd><a [href]="'mailto:' + user.email">{{ user.email }}</a></dd>
+                </div>
+                <div class="record-row">
+                  <dt>Role</dt>
+                  <dd>{{ user.role }}</dd>
+                </div>
+                <div class="record-row">
+                  <dt>Account Status</dt>
+                  <dd class="status-active">{{ user.isActive ? 'Active' : 'Inactive' }}</dd>
+                </div>
+                <div class="record-row">
+                  <dt>Account ID</dt>
+                  <dd>#{{ user.id }}</dd>
+                </div>
+              </dl>
+
+              <div class="info-box">
+                <mat-icon>lock</mat-icon>
+                <p>
+                  Personal details such as father's name, CNIC, date of birth, address and phone
+                  numbers are maintained by the university. This portal account stores only the name,
+                  email and role shown above.
+                </p>
+              </div>
+            </div>
+          </mat-tab>
+
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <mat-icon class="tab-icon">calendar_month</mat-icon>
+              <span>Current Semester</span>
+            </ng-template>
+
+            <div class="tab-body">
+              @if (loading()) {
+                <div class="tab-loading"><mat-spinner diameter="32" /></div>
+              } @else if (error()) {
+                <p class="error-text">{{ error() }}</p>
+              } @else {
+                <div class="academic-summary">
+                  <div class="summary-item">
+                    <span>Current semester</span>
+                    <strong>{{ semester }}</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>Courses</span>
+                    <strong>{{ courses().length }}</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>Lessons completed</span>
+                    <strong>{{ completedLessons() }} / {{ totalLessons() }}</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>Average progress</span>
+                    <strong>{{ averageProgress() }}%</strong>
+                  </div>
+                </div>
+
+                <div class="history-head">
+                  <h3>{{ isStudent() ? 'Enrolled courses' : 'Courses taught' }}</h3>
+                  <a mat-button color="primary" routerLink="/courses">
+                    All courses <mat-icon>arrow_forward</mat-icon>
+                  </a>
+                </div>
+
+                <div class="course-list">
+                  @for (course of courses(); track course.id) {
+                    <a class="course-row" [routerLink]="['/courses', course.id]">
+                      <span
+                        class="course-icon"
+                        [style.background]="course.coverColor + '1a'"
+                        [style.color]="course.coverColor"
+                      >
+                        <mat-icon>menu_book</mat-icon>
+                      </span>
+
+                      <span class="course-text">
+                        <strong>{{ course.title }}</strong>
+                        <small>{{ course.category }} · {{ course.instructorName }}</small>
+                      </span>
+
+                      <span class="course-progress">
+                        <mat-progress-bar [value]="course.progress" mode="determinate" />
+                        <small>{{ course.progress }}%</small>
+                      </span>
+
+                      <span class="course-lessons">{{ course.lessonCount }} lessons</span>
+                      <mat-icon class="row-chevron">chevron_right</mat-icon>
+                    </a>
+                  } @empty {
+                    <p class="empty-note">
+                      {{ isStudent() ? 'No enrolled courses for this semester.' : 'No assigned courses yet.' }}
+                    </p>
+                  }
+                </div>
+
+                <p class="tab-note">
+                  <mat-icon>info</mat-icon>
+                  This account does not store official transcripts, marks or degree programme
+                  details.
+                </p>
+              }
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </section>
+    </div>
+
+    <p class="support-note">
+      <strong>Note:</strong> For any correction or change required in your profile information,
+      please write to <a href="mailto:studentprofile@vu.edu.pk">studentprofile@vu.edu.pk</a>.
+    </p>
+  }
+</div>

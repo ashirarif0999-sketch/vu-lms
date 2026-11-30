@@ -1,0 +1,61 @@
+.course-picker {
+  margin-bottom: 16px;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.picker-row mat-form-field {
+  width: min(420px, 100%);
+}
+
+.manage-tabs {
+  background: transparent;
+}
+
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 20px 0;
+  align-items: flex-start;
+}
+
+.form-grid mat-form-field:not(.full-width) {
+  flex: 1 1 220px;
+}
+
+.form-grid .full-width {
+  flex: 1 1 100%;
+}
+
+.question-editor {
+  flex: 1 1 100%;
+}
+
+.question-editor mat-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.question-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.question-grid mat-form-field:not(.full-width) {
+  flex: 1 1 180px;
+}
+
+.quiz-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  width: 100%;
+}

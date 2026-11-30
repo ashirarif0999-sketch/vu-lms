@@ -1,0 +1,108 @@
+<div class="page quiz-page">
+  <a mat-button routerLink="/quizzes"><mat-icon>arrow_back</mat-icon> All quizzes</a>
+
+  @if (loading()) {
+    <div class="center-note"><mat-spinner diameter="36" /></div>
+  } @else if (error()) {
+    <div class="center-note error-text">{{ error() }}</div>
+  } @else if (quiz(); as item) {
+    <div class="page-header">
+      <div>
+        <p class="eyebrow">Online Quiz · Assessment</p>
+        <h1 class="page-title">{{ item.title }}</h1>
+        <p class="page-subtitle">{{ item.description }} · {{ item.questions.length }} questions</p>
+      </div>
+      @if (auth.hasRole('Student')) {
+        <span class="status-pill status-neutral">
+          <mat-icon>quiz</mat-icon> {{ answeredCount }}/{{ item.questions.length }} answered
+        </span>
+      }
+    </div>
+
+    @if (result(); as score) {
+      <mat-card appearance="outlined" class="result-card">
+        <div class="result-icon"><mat-icon>check_circle</mat-icon></div>
+        <mat-card-header>
+          <mat-card-title>Quiz submitted</mat-card-title>
+          <mat-card-subtitle>{{ score.studentName }} · {{ score.completedAt | date: 'dd MMM, HH:mm' }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="final-score">{{ score.score }} / {{ score.maxScore }}</div>
+          <p class="muted">Your attempt has been recorded in the Grade Book.</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="result.set(null); answers.set({})">
+            <mat-icon>replay</mat-icon> Try again
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+
+    @if (auth.hasRole('Student')) {
+      <mat-card appearance="outlined" class="progress-card">
+        <mat-card-content>
+          <div class="progress-label">
+            <span>Quiz progress</span>
+            <strong>{{ answerProgress }}%</strong>
+          </div>
+          <mat-progress-bar [value]="answerProgress" mode="determinate" />
+        </mat-card-content>
+      </mat-card>
+
+      <section class="questions" aria-label="Quiz questions">
+        @for (question of item.questions; track question.id; let index = $index) {
+          <mat-card appearance="outlined" class="question-card">
+            <div class="question-heading">
+              <span class="question-number">{{ index + 1 }}</span>
+              <div>
+                <h2 class="question-title">{{ question.prompt }}</h2>
+                <span class="muted">{{ question.points }} point{{ question.points === 1 ? '' : 's' }}</span>
+              </div>
+            </div>
+            <mat-card-content>
+              <mat-radio-group
+                class="options"
+                [name]="'answer-' + question.id"
+                [value]="answers()[question.id]"
+                (change)="setAnswer(question.id, $event.value)"
+                [attr.aria-label]="'Answer for question ' + (index + 1)"
+              >
+                <mat-radio-button value="A">{{ question.optionA }}</mat-radio-button>
+                <mat-radio-button value="B">{{ question.optionB }}</mat-radio-button>
+                <mat-radio-button value="C">{{ question.optionC }}</mat-radio-button>
+                <mat-radio-button value="D">{{ question.optionD }}</mat-radio-button>
+              </mat-radio-group>
+            </mat-card-content>
+          </mat-card>
+        }
+      </section>
+
+      <div class="submit-row">
+        <button mat-flat-button color="primary" (click)="submit()">
+          <mat-icon>send</mat-icon> Submit quiz
+        </button>
+      </div>
+    } @else {
+      <mat-card appearance="outlined" class="results-card">
+        <div class="card-heading">
+          <div>
+            <h2 class="section-title">Student results</h2>
+            <p class="muted">{{ results().length }} attempts</p>
+          </div>
+        </div>
+        <mat-card-content>
+          @for (result of results(); track result.id) {
+            <div class="result-row">
+              <strong>{{ result.studentName }}</strong>
+              <span class="muted">{{ result.completedAt | date: 'dd MMM, HH:mm' }}</span>
+              <span class="status-pill status-neutral">{{ result.score }}/{{ result.maxScore }}</span>
+            </div>
+            <mat-divider />
+          } @empty {
+            <p class="center-note">No attempts recorded yet.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+</div>

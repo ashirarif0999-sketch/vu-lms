@@ -1,0 +1,167 @@
+<div class="page">
+  @if (loading()) {
+    <div class="center-note"><mat-spinner diameter="36" /></div>
+  } @else if (error()) {
+    <div class="center-note error-text">{{ error() }}</div>
+  } @else if (data(); as dashboard) {
+    <div class="page-header">
+      <div>
+        <p class="eyebrow">VU LMS · Home</p>
+        <h1 class="page-title">Assalam-o-Alaikum, {{ firstName }}</h1>
+        <p class="page-subtitle">Your academic workspace for this semester.</p>
+      </div>
+      <mat-chip-set aria-label="Dashboard role">
+        <mat-chip highlighted><mat-icon matChipAvatar>dashboard</mat-icon>{{ dashboard.role }} dashboard</mat-chip>
+      </mat-chip-set>
+    </div>
+
+    <section class="grid grid-stats" aria-label="Portal summary">
+      <mat-card appearance="outlined" class="stat-card">
+        <mat-card-content>
+          <mat-icon class="stat-icon">school</mat-icon>
+          <div class="stat-value">{{ dashboard.courseCount }}</div>
+          <div class="stat-label">Courses</div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat-card">
+        <mat-card-content>
+          <mat-icon class="stat-icon">groups</mat-icon>
+          <div class="stat-value">{{ dashboard.enrollmentCount }}</div>
+          <div class="stat-label">Enrollments</div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat-card">
+        <mat-card-content>
+          <mat-icon class="stat-icon">assignment</mat-icon>
+          <div class="stat-value">{{ dashboard.assignmentCount }}</div>
+          <div class="stat-label">Assignments</div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat-card">
+        <mat-card-content>
+          <mat-icon class="stat-icon">pending_actions</mat-icon>
+          <div class="stat-value">{{ dashboard.pendingSubmissionCount }}</div>
+          <div class="stat-label">Pending submissions</div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <div class="content-columns dashboard-columns">
+      <mat-card appearance="outlined" class="section-card">
+        <div class="card-heading">
+          <div>
+            <h2 class="section-title">My Courses</h2>
+            <p class="muted">Open a course website to continue your lessons.</p>
+          </div>
+          <button mat-stroked-button color="primary" routerLink="/courses">
+            View all courses <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <mat-card-content>
+          @if (dashboard.recentCourses.length === 0) {
+            <p class="center-note">No courses assigned yet.</p>
+          } @else {
+            <div class="grid grid-cards course-grid">
+              @for (course of dashboard.recentCourses; track course.id) {
+                <mat-card appearance="outlined" class="course-tile">
+                  <div class="course-accent" [style.background]="course.coverColor"></div>
+                  <div class="course-tile-head">
+                    <div class="course-mini-icon"><mat-icon>school</mat-icon></div>
+                    <div>
+                      <div class="course-category">{{ course.category }}</div>
+                      <h3 class="course-name">{{ course.title }}</h3>
+                    </div>
+                  </div>
+                  <div class="course-meta">
+                    <span><mat-icon>person</mat-icon>{{ course.instructorName }}</span>
+                    <span><mat-icon>menu_book</mat-icon>{{ course.lessonCount }} lessons</span>
+                  </div>
+
+                  <div class="progress-label">
+                    <span>Progress</span>
+                    <strong>{{ course.progress }}%</strong>
+                  </div>
+                  <mat-progress-bar [value]="course.progress" mode="determinate" />
+
+                  <div class="course-tile-actions">
+                    <a mat-flat-button color="primary" [routerLink]="['/courses', course.id]">
+                      Course Website
+                    </a>
+                    <a mat-button routerLink="/assignments">
+                      Assignments <mat-icon>arrow_forward</mat-icon>
+                    </a>
+                  </div>
+                </mat-card>
+              }
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <div class="side-column">
+        <mat-card appearance="outlined" class="section-card">
+          <div class="card-heading">
+            <div>
+              <h2 class="section-title">Notice Board</h2>
+              <p class="muted">Latest university updates</p>
+            </div>
+            <mat-icon class="heading-icon">campaign</mat-icon>
+          </div>
+          <mat-card-content>
+            @for (item of dashboard.announcements; track item.id) {
+              <article class="announcement-row">
+                <div class="announcement-head">
+                  <strong>{{ item.title }}</strong>
+                  <span class="muted">{{ item.createdAt | date: 'dd MMM' }}</span>
+                </div>
+                <p>{{ item.body }}</p>
+                <mat-divider />
+              </article>
+            } @empty {
+              <p class="center-note">No announcements yet.</p>
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button color="primary" routerLink="/announcements">
+              Open notice board <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </mat-card-actions>
+        </mat-card>
+
+        <mat-card appearance="outlined" class="section-card">
+          <div class="card-heading">
+            <div>
+              <h2 class="section-title">Academic Shortcuts</h2>
+              <p class="muted">Frequently used VU services</p>
+            </div>
+          </div>
+          <mat-nav-list dense>
+            <a mat-list-item routerLink="/grades">
+              <mat-icon matListItemIcon>grading</mat-icon>
+              <span matListItemTitle>Grade Book</span>
+            </a>
+            <a mat-list-item routerLink="/assignments">
+              <mat-icon matListItemIcon>assignment</mat-icon>
+              <span matListItemTitle>Assignments</span>
+              <span matListItemMeta>
+                <span class="badge-host" [matBadge]="dashboard.assignmentCount" matBadgeSize="small" matBadgeColor="primary">
+                  <mat-icon>description</mat-icon>
+                </span>
+              </span>
+            </a>
+            <a mat-list-item routerLink="/announcements">
+              <mat-icon matListItemIcon>campaign</mat-icon>
+              <span matListItemTitle>Announcements</span>
+              <span matListItemMeta>
+                <span class="badge-host" [matBadge]="dashboard.announcementCount" matBadgeSize="small" matBadgeColor="primary">
+                  <mat-icon>article</mat-icon>
+                </span>
+              </span>
+            </a>
+          </mat-nav-list>
+        </mat-card>
+      </div>
+    </div>
+  }
+</div>

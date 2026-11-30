@@ -1,0 +1,92 @@
+<div class="page lesson-page">
+  @if (this.courseId) {
+    <a mat-button [routerLink]="['/courses', this.courseId]">
+      <mat-icon>arrow_back</mat-icon> Back to course website
+    </a>
+  } @else {
+    <a mat-button routerLink="/courses"><mat-icon>arrow_back</mat-icon> All courses</a>
+  }
+
+  @if (loading()) {
+    <div class="center-note"><mat-spinner diameter="36" /></div>
+  } @else if (error()) {
+    <div class="center-note error-text">{{ error() }}</div>
+  } @else if (lesson(); as item) {
+    <div class="lesson-layout">
+      <mat-card appearance="outlined" class="lesson-card">
+        <div class="lesson-heading">
+          <div>
+            <p class="eyebrow">Course Website · Lesson {{ item.sortOrder }}</p>
+            <h1 class="page-title">{{ item.title }}</h1>
+            <p class="page-subtitle">Reading material · {{ item.durationMinutes }} minutes</p>
+          </div>
+          @if (item.isCompleted) {
+            <span class="status-pill status-done"><mat-icon>check_circle</mat-icon> Completed</span>
+          } @else {
+            <span class="status-pill status-pending">Not completed</span>
+          }
+        </div>
+
+        <mat-divider />
+
+        <mat-card-content>
+          <h2 class="section-title lesson-section-title">Lesson Content</h2>
+          <p class="lesson-content">{{ item.content }}</p>
+
+          @if (item.videoUrl) {
+            <div class="video-panel">
+              <mat-icon>play_circle</mat-icon>
+              <div>
+                <strong>Video lecture</strong>
+                <p class="muted">Open the recorded lecture for this lesson.</p>
+              </div>
+              <a mat-flat-button color="primary" [href]="item.videoUrl" target="_blank" rel="noopener">
+                <mat-icon>play_arrow</mat-icon> Open video
+              </a>
+            </div>
+          }
+        </mat-card-content>
+
+        <mat-card-actions>
+          @if (auth.hasRole('Student') && !item.isCompleted) {
+            <button mat-flat-button color="primary" (click)="complete()">
+              <mat-icon>check</mat-icon> Mark as complete
+            </button>
+          }
+        </mat-card-actions>
+      </mat-card>
+
+      <aside class="lesson-sidebar" aria-label="Lesson index">
+        <mat-card appearance="outlined">
+          <div class="sidebar-heading">
+            <mat-icon>list</mat-icon>
+            <span>Index / Lesson</span>
+          </div>
+          <mat-card-content>
+            @if (course(); as activeCourse) {
+              <mat-nav-list dense>
+                @for (chapter of activeCourse.lessons; track chapter.id) {
+                  <a
+                    mat-list-item
+                    class="lesson-link"
+                    [class.current]="chapter.id === lessonId"
+                    [routerLink]="['/lessons', chapter.id]"
+                    [queryParams]="{ courseId: activeCourse.id }"
+                  >
+                    <mat-icon matListItemIcon>
+                      {{ chapter.isCompleted ? 'check_circle' : chapter.id === lessonId ? 'play_arrow' : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    <span matListItemTitle>{{ chapter.sortOrder }}. {{ chapter.title }}</span>
+                    <span matListItemMeta class="muted">{{ chapter.durationMinutes }}m</span>
+                  </a>
+                }
+              </mat-nav-list>
+            } @else {
+              <p class="center-note">Lesson index unavailable.</p>
+            }
+          </mat-card-content>
+        </mat-card>
+      </aside>
+    </div>
+  }
+</div>

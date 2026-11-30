@@ -1,0 +1,91 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">VU LMS · Courses</p>
+      <h1 class="page-title">My Courses</h1>
+      <p class="page-subtitle">Open a course website, review lessons, and track your progress.</p>
+    </div>
+    @if (auth.hasRole('Instructor', 'Admin')) {
+      <button mat-flat-button color="primary" routerLink="/manage">
+        <mat-icon>add</mat-icon> Manage courses
+      </button>
+    }
+  </div>
+
+  <mat-card appearance="outlined" class="filter-card">
+    <mat-card-content class="filter-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+        <mat-label>Search courses</mat-label>
+        <input matInput [(ngModel)]="search" (ngModelChange)="load()" placeholder="Title or category" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="category-field">
+        <mat-label>Category</mat-label>
+        <mat-select [(ngModel)]="category" (selectionChange)="load()">
+          <mat-option value="">All categories</mat-option>
+          @for (item of categories(); track item) {
+            <mat-option [value]="item">{{ item }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <span class="result-pill">{{ courses().length }} courses</span>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading()) {
+    <div class="center-note"><mat-spinner diameter="36" /></div>
+  } @else if (error()) {
+    <div class="center-note error-text">{{ error() }}</div>
+  } @else {
+    <section class="grid course-grid" aria-label="Courses">
+      @for (course of courses(); track course.id) {
+        <mat-card appearance="outlined" class="course-card">
+          <div class="course-accent" [style.background]="course.coverColor"></div>
+          <mat-card-header>
+            <div mat-card-avatar class="course-avatar" [style.background]="course.coverColor + '18'" [style.color]="course.coverColor">
+              <mat-icon>school</mat-icon>
+            </div>
+            <mat-card-title>{{ course.title }}</mat-card-title>
+            <mat-card-subtitle>{{ course.category }}</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <p class="description">{{ course.description }}</p>
+
+            <div class="course-meta-row">
+              <span><mat-icon>person</mat-icon>{{ course.instructorName }}</span>
+              <span><mat-icon>menu_book</mat-icon>{{ course.lessonCount }} lessons</span>
+              <span><mat-icon>groups</mat-icon>{{ course.enrollmentCount }} enrolled</span>
+            </div>
+
+            @if (course.isEnrolled) {
+              <div class="progress-label">
+                <span>Course progress</span>
+                <strong>{{ course.progress }}%</strong>
+              </div>
+              <mat-progress-bar [value]="course.progress" mode="determinate" />
+            }
+          </mat-card-content>
+
+          <mat-card-actions class="card-footer">
+            <a mat-flat-button color="primary" [routerLink]="['/courses', course.id]">
+              Course Website
+            </a>
+            @if (auth.hasRole('Student') && !course.isEnrolled) {
+              <button mat-stroked-button (click)="enroll(course)">Enroll</button>
+            }
+            @if (course.isEnrolled) {
+              <span class="enrolled">
+                <mat-icon>check_circle</mat-icon> Enrolled
+              </span>
+            }
+          </mat-card-actions>
+        </mat-card>
+      } @empty {
+        <div class="center-note">No courses match your filters.</div>
+      }
+    </section>
+  }
+</div>

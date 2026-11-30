@@ -1,0 +1,113 @@
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.lesson-card {
+  mat-card-content {
+    padding: 20px 24px 8px;
+  }
+
+  mat-card-actions {
+    padding: 8px 24px 16px;
+  }
+}
+
+.lesson-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 16px;
+
+  .page-title {
+    font-size: 24px;
+  }
+}
+
+.lesson-section-title {
+  margin-bottom: 12px;
+}
+
+.lesson-content {
+  line-height: 1.7;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: pre-line;
+}
+
+.video-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-high);
+
+  > mat-icon {
+    color: var(--vu-purple);
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  div {
+    flex: 1 1 auto;
+  }
+
+  strong {
+    color: var(--vu-navy);
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 12px;
+  }
+}
+
+.lesson-sidebar {
+  position: sticky;
+  top: 80px;
+
+  mat-card-content {
+    padding: 8px;
+  }
+}
+
+.sidebar-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vu-navy);
+
+  mat-icon {
+    color: var(--vu-purple);
+  }
+}
+
+.lesson-link.current {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  mat-icon {
+    color: var(--vu-purple-dark);
+  }
+}
+
+@media (max-width: 1000px) {
+  .lesson-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-sidebar {
+    position: static;
+  }
+}

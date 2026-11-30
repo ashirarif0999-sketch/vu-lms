@@ -1,0 +1,24 @@
+.publish-card {
+  margin-bottom: 20px;
+}
+
+.publish-form {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.publish-form mat-form-field:not(.full-width) {
+  flex: 1 1 240px;
+}
+
+.notice-list {
+  display: grid;
+  gap: 12px;
+}
+
+.notice-card p {
+  color: var(--mat-sys-on-surface-variant);
+  line-height: 1.6;
+}

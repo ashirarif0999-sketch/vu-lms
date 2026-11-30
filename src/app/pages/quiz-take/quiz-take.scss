@@ -1,0 +1,138 @@
+.quiz-page > a {
+  margin-left: -8px;
+  margin-bottom: 8px;
+}
+
+.progress-card {
+  margin-bottom: 16px;
+
+  mat-card-content {
+    padding: 14px 18px;
+  }
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+
+  strong {
+    color: var(--vu-purple-dark);
+  }
+}
+
+.questions {
+  display: grid;
+  gap: 12px;
+}
+
+.question-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 0;
+}
+
+.question-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary-container);
+  color: var(--vu-purple-dark);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.question-title {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vu-navy);
+  line-height: 1.4;
+}
+
+.muted {
+  font-size: 12px;
+}
+
+.options {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+
+  mat-radio-button {
+    padding: 6px 4px;
+  }
+}
+
+.submit-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.result-card {
+  max-width: 640px;
+  margin-bottom: 20px;
+  text-align: center;
+
+  mat-card-header {
+    justify-content: center;
+  }
+
+  mat-card-actions {
+    justify-content: center;
+  }
+}
+
+.result-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 20px auto 0;
+  border-radius: 50%;
+  background: var(--mat-sys-tertiary-container);
+
+  mat-icon {
+    color: var(--vu-green);
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.final-score {
+  font: var(--mat-sys-display-small);
+  color: var(--vu-purple-dark);
+  margin: 8px 0;
+}
+
+.card-heading {
+  padding: 16px 16px 4px;
+
+  .muted {
+    margin: 2px 0 0;
+  }
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 13px;
+
+  strong {
+    flex: 1 1 auto;
+    color: var(--vu-navy);
+  }
+
+  .muted {
+    flex: 0 0 auto;
+  }
+}
